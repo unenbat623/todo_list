@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
-import dbConnect from "@/lib/db";
-import { Todo } from "@/db/models";
+import { deleteTodo, setTodoDone } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function PATCH(
@@ -15,22 +14,14 @@ export async function PATCH(
   const { done } = await req.json();
   const { id: todoId } = await params;
 
-  await dbConnect();
-  const updatedTodo = await Todo.findOneAndUpdate(
-    { _id: todoId, userId: session.user.id },
-    { done },
-    { new: true }
-  );
+  const updatedTodo = await setTodoDone(session.user.id, todoId, Boolean(done));
 
   if (!updatedTodo) {
     return NextResponse.json({ error: "Todo not found" }, { status: 404 });
   }
 
-  return NextResponse.json({
-    id: updatedTodo._id.toString(),
-    text: updatedTodo.text,
-    done: updatedTodo.done,
-  });
+  const { id, text, done: isDone } = updatedTodo;
+  return NextResponse.json({ id, text, done: isDone });
 }
 
 export async function DELETE(
@@ -44,13 +35,7 @@ export async function DELETE(
 
   const { id: todoId } = await params;
 
-  await dbConnect();
-  const deletedTodo = await Todo.findOneAndDelete({
-    _id: todoId,
-    userId: session.user.id,
-  });
-
-  if (!deletedTodo) {
+  if (!(await deleteTodo(session.user.id, todoId))) {
     return NextResponse.json({ error: "Todo not found" }, { status: 404 });
   }
 

@@ -1,7 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import dbConnect from "./db";
-import { User } from "@/db/models";
+import { findUser } from "./db";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { authConfig } from "./auth.config";
@@ -17,15 +16,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (parsedCredentials.success) {
           const { username, password } = parsedCredentials.data;
-          await dbConnect();
-          const user = await User.findOne({ username });
+          const user = await findUser(username);
 
           if (!user) return null;
 
           const passwordsMatch = await bcrypt.compare(password, user.password);
           if (passwordsMatch) {
             return {
-              id: user._id.toString(),
+              id: user.id,
               name: user.username,
               theme: user.theme,
             };

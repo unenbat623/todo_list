@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
-import dbConnect from "@/lib/db";
-import { User } from "@/db/models";
+import { setTheme } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function PATCH(req: Request) {
@@ -10,12 +9,11 @@ export async function PATCH(req: Request) {
   }
 
   const { theme } = await req.json();
-  if (!theme) {
+  if (!theme || typeof theme !== "string") {
     return NextResponse.json({ error: "Theme is required" }, { status: 400 });
   }
 
-  await dbConnect();
-  await User.findByIdAndUpdate(session.user.id, { theme });
+  await setTheme(session.user.id, theme);
 
   return NextResponse.json({ message: "Theme updated" });
 }
