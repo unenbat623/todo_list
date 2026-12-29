@@ -1,56 +1,31 @@
-const CACHE_NAME = 'vibe-todo-v1';
-const ASSETS_TO_CACHE = [
-  '/',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
-];
+// Shows offline.html when a page cannot be loaded. Pages and API answers are never cached,
+// so nobody sees stale or another person's data.
+const CACHE = "vibetodo-offline-v1";
+const FILES = ["/offline.html", "/icon-192.png"];
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return Promise.allSettled(
-        ASSETS_TO_CACHE.map(url => cache.add(url))
-      ).then(() => {
-        console.log('SW installed with available assets');
-      });
-    })
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
   );
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
-  );
-});
+// Hosts may redirect /offline.html to /offline, and browsers refuse a redirected answer for a page: copy the body.
+async function offlinePage() {
+  const saved = await caches.match("/offline.html");
+  return saved ? new Response(saved.body, { headers: { "Content-Type": "text/html; charset=utf-8" } }) : Response.error();
+}
 
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-
-  // Skip cross-origin requests and API requests
-  if (!url.origin.startsWith(self.location.origin) || url.pathname.startsWith('/api/')) {
-    return;
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).catch(offlinePage));
+  } else if (new URL(request.url).pathname === "/icon-192.png") {
+    event.respondWith(fetch(request).catch(() => caches.match("/icon-192.png")));
   }
-
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-
-      return fetch(event.request).catch((err) => {
-        console.error('SW fetch failed:', err);
-        // Return a fallback or just let it fail naturally
-        return new Response('Network error occurred', { status: 408 });
-      });
-    })
-  );
 });

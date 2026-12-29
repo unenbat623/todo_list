@@ -49,9 +49,7 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--bg)]">
       <div className="w-full max-w-md bg-[var(--surface)] border rounded-2xl p-6 sm:p-8 shadow-xl">
         <div className="text-center mb-6 sm:mb-8">
-          <div className="w-11 h-11 sm:w-12 sm:h-12 bg-[var(--accent)] rounded-lg flex items-center justify-center mx-auto mb-3">
-            <span className="text-[var(--bg)] text-xl sm:text-2xl font-bold">T</span>
-          </div>
+          <img src="/icon.svg" alt="" className="w-14 h-14 mx-auto mb-3" />
           <h1 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">{t("common.register")}</h1>
           <p className="text-sm text-[var(--muted)]">Create your account</p>
         </div>

@@ -16,9 +16,7 @@ export function Topbar() {
     <header className="fixed top-0 left-0 right-0 h-[calc(3.75rem_+_env(safe-area-inset-top))] md:h-[calc(4.25rem_+_env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] border-b glass z-40 px-3 sm:px-5 flex items-center justify-between gap-3 shadow-sm">
       {/* Logo */}
       <div className="flex min-w-0 items-center gap-2.5 shrink-0 group cursor-default">
-        <div className="w-9 h-9 md:w-10 md:h-10 bg-gradient-to-br from-[var(--accent)] to-[var(--text)] rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 duration-300 shadow-lg shadow-[var(--accent)]/20">
-          <span className="text-[var(--bg)] font-black text-lg md:text-xl italic">T</span>
-        </div>
+        <img src="/icon.svg" alt="" className="w-9 h-9 md:w-10 md:h-10 group-hover:scale-105 transition-transform duration-300" />
         <div className="min-w-0">
           <h1 className="truncate text-base md:text-xl font-black uppercase italic">{t("common.todo")}</h1>
           {session?.user?.name && (

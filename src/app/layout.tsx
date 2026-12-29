@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Inter, Oswald, Playfair_Display, Roboto_Mono, Manrope, Montserrat, Lora } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { PWARegistration } from "@/components/pwa-registration";
-import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });
 const oswald = Oswald({ subsets: ["latin", "cyrillic"], variable: "--font-oswald", display: "swap" });
@@ -23,11 +21,8 @@ export const metadata: Metadata = {
     title: "VibeTodo",
   },
   icons: {
-    icon: "/icon-192.png",
-    apple: [
-      { url: "/icon-192.png", sizes: "192x192" },
-      { url: "/icon-512.png", sizes: "512x512" },
-    ],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: "/apple-touch-icon.png",
   },
   formatDetection: {
     telephone: false,
@@ -53,10 +48,9 @@ export default function RootLayout({
         className={`${inter.variable} ${oswald.variable} ${playfair.variable} ${robotoMono.variable} ${manrope.variable} ${montserrat.variable} ${lora.variable} antialiased`}
       >
         <Providers>
-          <PWARegistration />
-          <PWAInstallPrompt />
           {children}
         </Providers>
+        <script src="/pwa.js" defer />
       </body>
     </html>
   );
