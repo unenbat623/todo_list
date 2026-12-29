@@ -31,15 +31,13 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Something went wrong");
-        toast(data.error || "Something went wrong", "error");
+        setError(t(`errors.${data.error || "generic"}`));
       } else {
-        toast("Registration successful!", "success");
+        toast(t("common.registered"), "success");
         router.push("/login");
       }
     } catch (err) {
-      setError("Failed to register");
-      toast("Failed to register", "error");
+      setError(t("errors.generic"));
     } finally {
       setIsLoading(false);
     }
@@ -51,7 +49,7 @@ export default function RegisterPage() {
         <div className="text-center mb-6 sm:mb-8">
           <img src="/icon.svg" alt="" className="w-14 h-14 mx-auto mb-3" />
           <h1 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">{t("common.register")}</h1>
-          <p className="text-sm text-[var(--muted)]">Create your account</p>
+          <p className="text-sm text-[var(--muted)]">{t("common.createAccount")}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -61,6 +59,7 @@ export default function RegisterPage() {
               type="text"
               required
               autoComplete="username"
+              maxLength={50}
               className="w-full bg-[var(--bg)] border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-all"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -72,6 +71,7 @@ export default function RegisterPage() {
               type="password"
               required
               autoComplete="new-password"
+              maxLength={72}
               className="w-full bg-[var(--bg)] border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-all"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

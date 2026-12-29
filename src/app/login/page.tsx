@@ -30,16 +30,14 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError("Invalid username or password");
-        toast("Invalid username or password", "error");
+        setError(t(result.error === "tooMany" ? "errors.tooMany" : "errors.login"));
       } else {
         toast(t("common.welcome"), "success");
         router.push("/");
         router.refresh();
       }
     } catch (err) {
-      setError("Something went wrong");
-      toast("Something went wrong", "error");
+      setError(t("errors.generic"));
     } finally {
       setIsLoading(false);
     }

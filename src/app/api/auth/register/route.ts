@@ -1,24 +1,28 @@
 import { createUser } from "@/lib/db";
+import { isLimited } from "@/lib/limit";
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
+import { z } from "zod";
+
+const schema = z.object({
+  username: z.string().trim().min(1).max(50),
+  password: z.string().min(6).max(72), // bcrypt ignores anything longer
+});
+
+/** `error` is a key of the "errors" section in src/locales. */
+const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 export async function POST(req: Request) {
   try {
-    const { username, password } = await req.json();
+    if (await isLimited("register", req.headers)) return fail("tooMany", 429);
+    const parsed = schema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return fail(parsed.error.issues[0].path[0] === "username" ? "username" : "password", 400);
 
-    if (!username || typeof password !== "string" || typeof username !== "string" || password.length < 6) {
-      return NextResponse.json({ error: "Invalid input" }, { status: 400 });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    if (!(await createUser(username, hashedPassword))) {
-      return NextResponse.json({ error: "User already exists" }, { status: 400 });
-    }
-
+    const { username, password } = parsed.data;
+    if (!(await createUser(username, await bcrypt.hash(password, 10)))) return fail("taken", 400);
     return NextResponse.json({ message: "User registered successfully" }, { status: 201 });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Registration error detail:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return fail("generic", 500);
   }
 }

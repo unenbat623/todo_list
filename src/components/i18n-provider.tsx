@@ -24,6 +24,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     if (saved) setLangState(saved);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const setLang = (newLang: Language) => {
     setLangState(newLang);
     localStorage.setItem("lang", newLang);

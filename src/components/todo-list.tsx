@@ -18,11 +18,12 @@ interface TodoItemProps {
 }
 
 export function TodoItem({ todo, onToggle, onDelete }: TodoItemProps) {
+  const { t } = useI18n();
   return (
     <div className="group flex min-h-[64px] items-center gap-3 rounded-2xl border bg-[var(--bg)]/30 p-3 transition-all animate-slide-up hover:border-[var(--border-hover)] hover:bg-[var(--surface2)]/35 sm:min-h-[72px] sm:p-4">
       <button 
         onClick={() => onToggle(todo.id, !todo.done)}
-        aria-label={todo.done ? "Mark as active" : "Mark as done"}
+        aria-label={t(todo.done ? "common.markActive" : "common.markDone")}
         className={cn(
           "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full transition-colors",
           todo.done ? "text-[var(--accent)]" : "text-[var(--muted)] hover:text-[var(--text)]"
@@ -32,7 +33,7 @@ export function TodoItem({ todo, onToggle, onDelete }: TodoItemProps) {
       </button>
       
       <span className={cn(
-        "flex-1 break-words text-[15px] font-semibold leading-snug transition-all sm:text-base",
+        "min-w-0 flex-1 break-words text-[15px] font-semibold leading-snug transition-all sm:text-base",
         todo.done && "line-through text-[var(--muted)]"
       )}>
         {todo.text}
@@ -42,8 +43,8 @@ export function TodoItem({ todo, onToggle, onDelete }: TodoItemProps) {
         variant="ghost"
         size="icon"
         onClick={() => onDelete(todo.id)}
-        aria-label="Delete task"
-        className="h-10 w-10 shrink-0 rounded-full text-red-500 opacity-100 transition-opacity hover:bg-red-500/10 sm:opacity-0 sm:group-hover:opacity-100"
+        aria-label={t("common.deleteTask")}
+        className="h-10 w-10 shrink-0 rounded-full text-red-500 opacity-100 transition-opacity hover:bg-red-500/10 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
       >
         <Trash2 size={18} />
       </Button>

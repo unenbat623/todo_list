@@ -26,6 +26,7 @@ export default function Dashboard() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [filter, setFilter] = useState<'all' | 'active' | 'done'>('all');
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Only fetch todos once when session is ready
   useEffect(() => {
@@ -38,22 +39,25 @@ export default function Dashboard() {
   }, [session?.user?.theme]);
 
   const fetchTodos = async () => {
+    setIsLoading(true);
+    setLoadFailed(false);
     try {
       const res = await fetch("/api/todos");
       if (res.status === 401) {
         window.location.href = "/login";
         return;
       }
-      const data = await res.json();
-      setTodos(Array.isArray(data) ? data : []);
+      if (!res.ok) throw new Error(`Status ${res.status}`);
+      setTodos(await res.json());
     } catch (error) {
       console.error("Fetch todos error:", error);
-      setTodos([]);
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
     }
   };
 
+  /** Returns false when saving failed, so the form keeps the text. */
   const handleAddTodo = async (text: string) => {
     try {
       const res = await fetch("/api/todos", {
@@ -62,17 +66,18 @@ export default function Dashboard() {
       });
       if (!res.ok) throw new Error("Failed to add");
       const newTodo = await res.json();
-      setTodos([newTodo, ...todos]);
-      toast(t("common.todo") + " added", "success");
+      setTodos((prev) => [newTodo, ...prev]);
+      toast(t("common.added"), "success");
+      return true;
     } catch (error) {
-      toast("Failed to add task", "error");
+      toast(t("errors.save"), "error");
+      return false;
     }
   };
 
   const handleToggleTodo = async (id: string, done: boolean) => {
     // Optimistic update
-    const previousTodos = [...todos];
-    setTodos(todos.map(t => t.id === id ? { ...t, done } : t));
+    setTodos((prev) => prev.map(t => t.id === id ? { ...t, done } : t));
 
     try {
       const res = await fetch(`/api/todos/${id}`, {
@@ -82,25 +87,26 @@ export default function Dashboard() {
       if (!res.ok) throw new Error();
       // Optional: don't spam toasts for toggling, or just a small info toast
     } catch (error) {
-      setTodos(previousTodos);
-      toast("Failed to update status", "error");
+      setTodos((prev) => prev.map(t => t.id === id ? { ...t, done: !done } : t));
+      toast(t("errors.save"), "error");
     }
   };
 
   const handleDeleteTodo = async (id: string) => {
     // Optimistic update
-    const previousTodos = [...todos];
-    setTodos(todos.filter(t => t.id !== id));
+    const index = todos.findIndex(t => t.id === id);
+    const removed = todos[index];
+    setTodos((prev) => prev.filter(t => t.id !== id));
 
     try {
       const res = await fetch(`/api/todos/${id}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error();
-      toast(t("common.todo") + " deleted", "success");
+      toast(t("common.deleted"), "success");
     } catch (error) {
-      setTodos(previousTodos);
-      toast("Failed to delete task", "error");
+      setTodos((prev) => prev.toSpliced(index, 0, removed));
+      toast(t("errors.remove"), "error");
     }
   };
 
@@ -142,6 +148,11 @@ export default function Dashboard() {
           {isLoading ? (
             <div className="flex justify-center py-12">
               <div className="w-8 h-8 border-4 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : loadFailed ? (
+            <div role="alert" className="flex flex-col items-center gap-4 py-12 text-center">
+              <p className="font-bold">{t("errors.load")}</p>
+              <Button onClick={fetchTodos}>{t("common.retry")}</Button>
             </div>
           ) : (
             <TodoList

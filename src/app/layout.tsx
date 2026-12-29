@@ -13,7 +13,7 @@ const lora = Lora({ subsets: ["latin", "cyrillic"], variable: "--font-lora", dis
 
 export const metadata: Metadata = {
   title: "VibeTodo",
-  description: "Premium Minimalist Todo App",
+  description: "Өдөр тутмын ажлаа энгийнээр төлөвлөх апп",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -43,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="mn" suppressHydrationWarning>
       <body
         className={`${inter.variable} ${oswald.variable} ${playfair.variable} ${robotoMono.variable} ${manrope.variable} ${montserrat.variable} ${lora.variable} antialiased`}
       >

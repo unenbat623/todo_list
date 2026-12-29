@@ -16,7 +16,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (parsedCredentials.success) {
           const { username, password } = parsedCredentials.data;
-          const user = await findUser(username);
+          const user = (await findUser(username)) ?? (await findUser(username.trim())); // phone keyboards add a space
 
           if (!user) return null;
 

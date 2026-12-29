@@ -78,9 +78,9 @@ export function ThemePanel({ isOpen, onClose }: ThemePanelProps) {
         <div className="flex items-center justify-between px-2">
           <div className="space-y-0.5">
             <h2 className="text-xl font-bold">{t("common.themes")}</h2>
-            <p className="text-[10px] text-[var(--muted)] uppercase tracking-widest font-bold">Customize your experience</p>
+            <p className="text-[10px] text-[var(--muted)] uppercase tracking-widest font-bold">{t("themes.subtitle")}</p>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full bg-[var(--surface2)] w-10 h-10">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("common.close")} className="rounded-full bg-[var(--surface2)] w-10 h-10">
             <X size={20} />
           </Button>
         </div>
@@ -118,7 +118,7 @@ export function ThemePanel({ isOpen, onClose }: ThemePanelProps) {
 
         <div className="p-4 bg-[var(--surface2)]/50 rounded-2xl border border-[var(--border-color)]">
           <p className="text-[11px] text-[var(--muted)] leading-relaxed font-medium">
-            {t("themes.info") || "Choose a theme that matches your vibe. All settings are saved to your profile and sync across devices."}
+            {t("themes.info")}
           </p>
         </div>
       </div>

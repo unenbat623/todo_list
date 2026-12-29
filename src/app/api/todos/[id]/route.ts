@@ -11,10 +11,11 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { done } = await req.json();
+  const { done } = (await req.json().catch(() => null)) ?? {};
+  if (typeof done !== "boolean") return NextResponse.json({ error: "done must be true or false" }, { status: 400 });
   const { id: todoId } = await params;
 
-  const updatedTodo = await setTodoDone(session.user.id, todoId, Boolean(done));
+  const updatedTodo = await setTodoDone(session.user.id, todoId, done);
 
   if (!updatedTodo) {
     return NextResponse.json({ error: "Todo not found" }, { status: 404 });

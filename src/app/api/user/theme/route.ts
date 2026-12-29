@@ -8,8 +8,8 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { theme } = await req.json();
-  if (!theme || typeof theme !== "string") {
+  const { theme } = (await req.json().catch(() => null)) ?? {};
+  if (!theme || typeof theme !== "string" || !/^[a-z]{1,20}$/.test(theme)) {
     return NextResponse.json({ error: "Theme is required" }, { status: 400 });
   }
 

@@ -36,8 +36,8 @@ export function Topbar() {
           variant="ghost"
           size="sm"
           onClick={() => setLang(lang === "en" ? "mn" : "en")}
-          title="Change language"
-          aria-label="Change language"
+          title={t("common.language")}
+          aria-label={t("common.language")}
           className="h-9 rounded-full px-2.5 flex items-center gap-1.5 font-black text-[10px] md:text-xs hover:bg-[var(--surface2)] transition-all active:scale-95"
         >
           <Globe size={14} />

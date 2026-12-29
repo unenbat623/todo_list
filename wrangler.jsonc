@@ -8,6 +8,8 @@
   "workers_dev": true,
   "assets": { "directory": "dist/client", "not_found_handling": "none", "binding": "ASSETS" },
   "d1_databases": [{ "binding": "DB", "database_name": "todo-list", "database_id": "26885239-d9ef-4c84-b651-db5bf29ff222" }],
+  // Sign-in and sign-up attempts per IP address per minute.
+  "ratelimits": [{ "name": "AUTH_LIMIT", "namespace_id": "33701", "simple": { "limit": 10, "period": 60 } }],
   "vars": { "AUTH_TRUST_HOST": "true", "AUTH_URL": "https://todo-list.batbaatarunenbat20.workers.dev" },
   "observability": { "enabled": true }
 }
